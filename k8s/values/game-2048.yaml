@@ -4,9 +4,9 @@ image:
   # Both are overwritten on every push to main by build-push-image.yaml using
   # the ECR registry URL derived from OIDC login (never edited by hand).
   # format: {account}.dkr.ecr.{region}.amazonaws.com/{ECR_REPOSITORY}
-  repository: PLACEHOLDER
+  repository: 948700347171.dkr.ecr.eu-west-2.amazonaws.com/2048-eks-project-dev-2048-game-app
   # format: v{SEMVER}-{SHORT_SHA} e.g. v1.2.3-abc1234
-  tag: v0.1.3-f171a84
+  tag: v0.1.4-e7db7e9
   # IfNotPresent is correct here — CI always pushes an immutable tag so cached images are safe
   pullPolicy: IfNotPresent
 containerPort: 3000
