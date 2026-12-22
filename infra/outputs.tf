@@ -49,9 +49,7 @@ output "ecr_repository_arn" {
   value       = module.ecr.repository_arn
 }
 
-
-
-
-
-
-
+output "notifications_topic_arn" {
+  description = "ARN of the notifications topic (set as the SNS_TOPIC_ARN GitHub secret)"
+  value       = module.notifications.topic_arn
+}

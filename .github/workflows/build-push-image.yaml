@@ -274,3 +274,27 @@ jobs:
             --title "Release ${TAG}" \
             --generate-notes \
             --latest
+
+      - name: Publish deploy event
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        # A failed notification must never fail a release
+        continue-on-error: true
+        env:
+          SNS_TOPIC_ARN: ${{ secrets.SNS_TOPIC_ARN }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "${SNS_TOPIC_ARN}" ]; then
+            echo "::notice::SNS_TOPIC_ARN is not set, skipping the deploy notification."
+            exit 0
+          fi
+          MESSAGE=$(jq -cn \
+            --arg version "v${{ env.VERSION }}" \
+            --arg sha "${GITHUB_SHA}" \
+            --arg actor "${ACTOR}" \
+            --arg run "${RUN_URL}" \
+            '{event: "deploy", version: $version, sha: $sha, actor: $actor, run: $run}')
+          aws sns publish \
+            --topic-arn "${SNS_TOPIC_ARN}" \
+            --subject "Deploy v${{ env.VERSION }}" \
+            --message "${MESSAGE}"

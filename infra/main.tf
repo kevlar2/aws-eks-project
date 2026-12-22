@@ -52,6 +52,19 @@ module "ecr" {
   service_name     = "ecr"
 }
 
+module "notifications" {
+  source              = "./modules/notifications"
+  node_group_asg_name = module.eks.node-group-asg-name
+  alert_email         = var.alert_email
+  monthly_budget_usd  = var.monthly_budget_usd
+  project_name        = var.project_name
+  environment         = var.environment
+  component           = var.component
+  cost_center         = var.cost_center
+  application_name    = var.application_name
+  service_name        = "notifications"
+}
+
 # ==============================================================================
 # EKS Access Entries — grant cluster admin to specified IAM principals
 # ==============================================================================

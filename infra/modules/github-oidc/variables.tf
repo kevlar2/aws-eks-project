@@ -33,3 +33,9 @@ variable "enable_infra_permissions" {
   type        = bool
   default     = false
 }
+
+variable "sns_topic_arns" {
+  type        = list(string)
+  description = "SNS topic ARNs the CI role may publish deploy events to"
+  default     = []
+}

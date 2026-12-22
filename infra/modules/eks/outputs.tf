@@ -34,3 +34,8 @@ output "kubeconfig_update_command" {
   description = "Convenience command to update local kubeconfig using awscli"
   value       = "aws eks update-kubeconfig --name ${aws_eks_cluster.eks_cluster.name} --region ${data.aws_region.current.region}"
 }
+
+output "node-group-asg-name" {
+  description = "Name of the Auto Scaling group behind the managed node group (used by the CPU alarm)"
+  value       = aws_eks_node_group.eks_worker_node.resources[0].autoscaling_groups[0].name
+}

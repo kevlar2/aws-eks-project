@@ -92,3 +92,14 @@ variable "cluster_admin_arns" {
   default     = []
 }
 
+variable "alert_email" {
+  type        = string
+  description = "Email subscribed to the notifications topic. Supplied via -var or the ALERT_EMAIL GitHub secret, never committed. Empty skips the subscription."
+  default     = ""
+}
+
+variable "monthly_budget_usd" {
+  type        = number
+  description = "Monthly cost budget in USD for the cost alarm"
+  default     = 10
+}

@@ -11,3 +11,6 @@ __pycache__/
 
 # Local tfvars override (contains sensitive values like account IDs)
 terraform.tfvars
+
+# Built Lambda package
+infra/modules/notifications/lambda/notifier.zip
