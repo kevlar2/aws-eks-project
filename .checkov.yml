@@ -42,6 +42,9 @@ skip-check:
   - CKV2_AWS_12  # Default SG restricts all traffic
   # ECR uses AES256 encryption; KMS not required for dev
   - CKV_AWS_136  # ECR encrypted with KMS
+  # AZ names come from a data source sliced by az_count, so a newly added AZ
+  # never changes the zones already selected. Pinning names would hardcode the region.
+  - CKV_AWS_394  # aws_availability_zones data source pins zone identity
 
 quiet: true
 compact: true
