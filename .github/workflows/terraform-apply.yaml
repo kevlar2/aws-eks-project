@@ -28,8 +28,44 @@ env:
     ENVIRONMENT: ${{ github.event.inputs.environment || 'dev' }}
 
 jobs:
+    # A push to main only applies when the merged PR carries the "apply-infra" label.
+    # Manual runs (workflow_dispatch) always apply.
+    gate:
+        name: apply gate
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            pull-requests: read
+        outputs:
+            apply: ${{ steps.check.outputs.apply }}
+        steps:
+            - name: check for apply-infra label
+              id: check
+              env:
+                GH_TOKEN: ${{ github.token }}
+                EVENT_NAME: ${{ github.event_name }}
+                REPO: ${{ github.repository }}
+                SHA: ${{ github.sha }}
+              run: |
+                if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+                  echo "apply=true" >> "$GITHUB_OUTPUT"
+                  echo "Manual run: applying."
+                  exit 0
+                fi
+
+                LABELS=$(gh api "repos/${REPO}/commits/${SHA}/pulls" --jq '.[].labels[].name')
+                if grep -qx "apply-infra" <<< "$LABELS"; then
+                  echo "apply=true" >> "$GITHUB_OUTPUT"
+                  echo "Merged PR has the apply-infra label: applying."
+                else
+                  echo "apply=false" >> "$GITHUB_OUTPUT"
+                  echo "::notice::Infra files changed but the merged PR has no apply-infra label. Nothing was applied. Run this workflow manually to apply."
+                fi
+
     deployment: 
         name: infra deployment (${{ github.event.inputs.environment || 'dev' }})
+        needs: gate
+        if: needs.gate.outputs.apply == 'true'
         runs-on: ubuntu-latest
         permissions: 
             id-token: write
