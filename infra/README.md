@@ -179,6 +179,10 @@ Runs on PRs that change `infra/**` files (excluding `infra/oidc/**`).
 
 Triggers on push to main (for `infra/**` changes) or manual `workflow_dispatch` with environment selection.
 
+A push to `main` only applies when the merged pull request carries the **`apply-infra`** label. Without the label the run stops at the `apply gate` job with a notice and nothing is applied, so an infra PR can be merged without rebuilding the environment (which costs money while it is up). Manual runs always apply.
+
+To deploy from a PR: add the `apply-infra` label before merging. To deploy later: run the workflow manually.
+
 ### Infra Teardown (`terraform-destroy.yaml`)
 
 Manual `workflow_dispatch` only. Requires typing "destroy" to confirm and selecting the target environment.

@@ -83,6 +83,22 @@ kubectl apply -f k8s/argocd/app-of-apps.yaml
 > - `app.kubevpro.bluebird-investments.co.uk`
 > - `grafana.monitoring.kubevpro.bluebird-investments.co.uk`
 
+### Full teardown order
+
+The script only removes the Argo CD objects. To take the whole environment down cleanly, do all of these in order:
+
+1. Run `./scripts/cleanup-gitops.sh`.
+2. Delete the workload namespaces: `game-2048`, `monitoring`, `cert-manager`, `external-dns`. The `monitoring` namespace holds the Loki PVC, whose EBS volume otherwise leaks.
+3. Uninstall the Helm releases that own cloud resources: `helm uninstall ingress-nginx -n ingress-nginx` (this removes the NLB) and `helm uninstall argocd -n argocd`.
+4. Confirm no load balancers and no PVC-backed EBS volumes remain.
+5. Delete the Route53 records external-dns created, by name: the `A` and `AAAA` records plus the `cname-` and `aaaa-` TXT ownership records for `app`, `argocd` and `grafana.monitoring`. Leave every other record in the zone alone.
+6. Empty the ECR repository (the module does not force-delete). Delete images in two passes: manifest lists first, then their child images.
+7. Run the **Destroy infrastructure** workflow with `environment=dev` and `confirm_destroy=destroy`.
+8. If the destroy stalls on the VPC, look for leftovers from the deleted cluster: a detached network interface described `aws-K8S-i-...` and the EKS-created security group `eks-cluster-sg-*`. Delete them if nothing uses them.
+9. Verify there is no EKS cluster, VPC, load balancer, NAT gateway, Elastic IP or unattached EBS volume, and that the remote state is small again with no lock file.
+
+ECR images are lost by this teardown. After the next apply, run the image workflow (any change under `app/` or to the workflow file) so `k8s/values/game-2048.yaml` points at an image that exists.
+
 ---
 
 ## ArgoCD App-of-Apps
