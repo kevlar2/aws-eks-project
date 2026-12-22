@@ -123,6 +123,16 @@ data "aws_iam_policy_document" "github_actions_permissions" {
     }
   }
 
+  # SNS: publish deploy events (scoped to specific topics)
+  dynamic "statement" {
+    for_each = length(var.sns_topic_arns) > 0 ? [1] : []
+    content {
+      effect    = "Allow"
+      actions   = ["sns:Publish"]
+      resources = var.sns_topic_arns
+    }
+  }
+
   # Infrastructure deployment permissions (VPC, EKS, IAM, EC2, ECR)
   dynamic "statement" {
     for_each = var.enable_infra_permissions ? [1] : []
@@ -188,10 +198,37 @@ data "aws_iam_policy_document" "github_actions_permissions" {
         "kms:CreateKey", "kms:DescribeKey", "kms:CreateAlias",
         "kms:CreateGrant", "kms:ListGrants",
 
-        # CloudWatch Logs (EKS control plane logging)
+        # CloudWatch Logs (EKS control plane logging, Lambda log groups)
         "logs:CreateLogGroup", "logs:DeleteLogGroup",
-        "logs:PutRetentionPolicy", "logs:TagLogGroup",
-        "logs:DescribeLogGroups",
+        "logs:PutRetentionPolicy", "logs:DeleteRetentionPolicy",
+        "logs:TagLogGroup", "logs:UntagLogGroup", "logs:TagResource", "logs:UntagResource",
+        "logs:DescribeLogGroups", "logs:ListTagsLogGroup", "logs:ListTagsForResource",
+
+        # Notifications: SNS topic and subscriptions
+        "sns:CreateTopic", "sns:DeleteTopic",
+        "sns:SetTopicAttributes", "sns:GetTopicAttributes",
+        "sns:Subscribe", "sns:Unsubscribe",
+        "sns:GetSubscriptionAttributes", "sns:SetSubscriptionAttributes",
+        "sns:ListSubscriptionsByTopic",
+        "sns:TagResource", "sns:UntagResource", "sns:ListTagsForResource",
+
+        # Notifications: Lambda function
+        "lambda:CreateFunction", "lambda:DeleteFunction",
+        "lambda:GetFunction", "lambda:GetFunctionConfiguration",
+        "lambda:GetFunctionCodeSigningConfig",
+        "lambda:UpdateFunctionCode", "lambda:UpdateFunctionConfiguration",
+        "lambda:AddPermission", "lambda:RemovePermission", "lambda:GetPolicy",
+        "lambda:ListVersionsByFunction",
+        "lambda:TagResource", "lambda:UntagResource", "lambda:ListTags",
+
+        # Notifications: CloudWatch alarm
+        "cloudwatch:PutMetricAlarm", "cloudwatch:DeleteAlarms",
+        "cloudwatch:DescribeAlarms", "cloudwatch:ListTagsForResource",
+        "cloudwatch:TagResource", "cloudwatch:UntagResource",
+
+        # Notifications: cost budget
+        "budgets:ViewBudget", "budgets:ModifyBudget",
+        "budgets:ListTagsForResource", "budgets:TagResource", "budgets:UntagResource",
       ]
       # Broad scope is intentional — Terraform creates resources with dynamic names,
       # making ARN scoping impractical. Trust boundary is enforced at the OIDC level

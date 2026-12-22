@@ -42,6 +42,20 @@ skip-check:
   - CKV2_AWS_12  # Default SG restricts all traffic
   # ECR uses AES256 encryption; KMS not required for dev
   - CKV_AWS_136  # ECR encrypted with KMS
+  # Notifications SNS topic is not KMS-encrypted: CloudWatch alarms and AWS Budgets cannot
+  # publish to a topic encrypted with the AWS-managed key, and a customer-managed key adds cost
+  - CKV_AWS_26   # SNS topic encrypted
+  # Notifier log group uses the default service-side encryption; a customer-managed key adds cost
+  - CKV_AWS_158  # CloudWatch log group encrypted with KMS
+  # Notifier Lambda is a small internal function: no VPC (would need NAT or endpoints), no DLQ,
+  # no X-Ray, no code signing. Deployed only through CI from this repo
+  - CKV_AWS_117  # Lambda inside a VPC
+  - CKV_AWS_116  # Lambda dead letter queue
+  - CKV_AWS_50   # Lambda X-Ray tracing
+  - CKV_AWS_272  # Lambda code signing
+  # The account Lambda concurrency quota is 10 and AWS requires 10 to stay unreserved,
+  # so a reservation cannot be set
+  - CKV_AWS_115  # Lambda function-level concurrency limit
   # AZ names come from a data source sliced by az_count, so a newly added AZ
   # never changes the zones already selected. Pinning names would hardcode the region.
   - CKV_AWS_394  # aws_availability_zones data source pins zone identity

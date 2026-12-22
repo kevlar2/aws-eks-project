@@ -49,9 +49,7 @@ output "ecr_repository_arn" {
   value       = module.ecr.repository_arn
 }
 
-
-
-
-
-
-
+output "notifications_topic_arn" {
+  description = "ARN of the notifications topic"
+  value       = module.notifications.topic_arn
+}
