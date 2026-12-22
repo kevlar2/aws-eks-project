@@ -1,5 +1,5 @@
 output "topic_arn" {
-  description = "ARN of the events topic (set as the SNS_TOPIC_ARN GitHub secret)"
+  description = "ARN of the events topic"
   value       = aws_sns_topic.events.arn
 }
 
